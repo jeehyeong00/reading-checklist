@@ -476,6 +476,14 @@
       margin-top: 2px;
     }
 
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .edit-btn,
     .delete-btn {
       width: 36px;
       height: 36px;
@@ -483,7 +491,7 @@
       border: none;
       background: transparent;
       color: var(--text-muted);
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -492,9 +500,151 @@
       transition: background-color 0.15s ease, color 0.15s ease;
     }
 
+    .edit-btn:hover, .edit-btn:active {
+      background: var(--surface-alt);
+      color: var(--primary);
+    }
+
     .delete-btn:hover, .delete-btn:active {
       background: var(--danger-soft);
       color: var(--danger);
+    }
+
+    .cat-rename-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .cat-rename-btn:hover, .cat-rename-btn:active {
+      background: var(--surface-alt);
+      color: var(--primary);
+    }
+
+    .ai-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+
+    .ai-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .ai-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .ai-input-row input {
+      flex: 1;
+      min-width: 0;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .ai-input-row input:focus {
+      border-color: var(--primary);
+    }
+
+    .ai-btn {
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    [data-theme="dark"] .ai-btn {
+      color: #0F172A;
+    }
+
+    .ai-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .ai-hint {
+      margin: 8px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .ai-hint a {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .ai-candidates {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .ai-cand-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .ai-cand-btn {
+      width: 100%;
+      text-align: left;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .ai-cand-btn:hover, .ai-cand-btn.selected {
+      border-color: var(--primary);
+      background: var(--bg);
+    }
+
+    .ai-cand-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .ai-cand-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .ai-cand-desc {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      margin-top: 3px;
     }
 
     .empty-state {
@@ -782,6 +932,18 @@
         <h2 id="addModalTitle">새 도서 추가</h2>
         <button class="close-btn" data-close="addModal" type="button">×</button>
       </div>
+      <div class="ai-box">
+        <div class="ai-box-header">
+          <span>✨ AI 자동 정리 입력</span>
+          <span id="aiModeBadge" style="font-size: 0.74rem; color: var(--text-muted);"></span>
+        </div>
+        <div class="ai-input-row">
+          <input id="aiRawInput" type="text" placeholder="예: 마키아밸리 군주론 / 여우랑 장미 나오는 책" />
+          <button id="aiParseBtn" class="ai-btn" type="button">✨ 찾기</button>
+        </div>
+        <p id="aiHintText" class="ai-hint">저자와 제목을 대충 쓰거나 애매하게 설명해도 도서를 찾아 채워줍니다.</p>
+        <div id="aiCandidates" class="ai-candidates" style="display: none;"></div>
+      </div>
       <form id="addBookForm">
         <div class="form-group">
           <label for="bookTitleInput">도서명 *</label>
@@ -807,6 +969,36 @@
           <input id="customCategoryInput" type="text" placeholder="예: 경제/경영, 자기계발" />
         </div>
         <button class="btn-block" type="submit">목록에 추가하기</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Book Modal -->
+  <div id="editModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="editModalTitle">도서 수정 및 분야 이동</h2>
+        <button class="close-btn" data-close="editModal" type="button">×</button>
+      </div>
+      <form id="editBookForm">
+        <input id="editBookId" type="hidden" />
+        <div class="form-group">
+          <label for="editTitleInput">도서명 *</label>
+          <input id="editTitleInput" type="text" required />
+        </div>
+        <div class="form-group">
+          <label for="editAuthorInput">저자</label>
+          <input id="editAuthorInput" type="text" placeholder="미입력 시 '저자 미상'" />
+        </div>
+        <div class="form-group">
+          <label for="editCategorySelect">분야 (카테고리 이동)</label>
+          <select id="editCategorySelect"></select>
+        </div>
+        <div id="editCustomCategoryGroup" class="form-group" style="display: none;">
+          <label for="editCustomCategoryInput">새 분야 이름 *</label>
+          <input id="editCustomCategoryInput" type="text" placeholder="예: 경제/경영, 에세이" />
+        </div>
+        <button class="btn-block" type="submit">변경 사항 저장</button>
       </form>
     </div>
   </div>
@@ -853,6 +1045,32 @@
         <h2 id="manageModalTitle">⚙️ 데이터 및 목록 관리</h2>
         <button class="close-btn" data-close="manageModal" type="button">×</button>
       </div>
+      <div class="ai-box" style="margin-bottom: 14px;">
+        <div class="ai-box-header">
+          <span>🤖 Gemini AI 키 설정 (선택)</span>
+          <span id="keyStatusBadge" style="font-size: 0.75rem;"></span>
+        </div>
+        <div class="ai-input-row">
+          <input id="geminiKeyInput" type="password" placeholder="AIza... (무료 Gemini API 키)" autocomplete="off" />
+          <button id="saveGeminiKeyBtn" class="ai-btn" type="button">저장·확인</button>
+        </div>
+        <div class="form-group" style="margin-top: 10px; margin-bottom: 6px;">
+          <label for="geminiModelSelect" style="font-size: 0.78rem; margin-bottom: 4px;">사용 모델 (무료 한도 관리)</label>
+          <select id="geminiModelSelect" style="height: 38px; font-size: 0.85rem;">
+            <option value="auto">자동 순환 (한도 초과 시 다음 무료 모델 자동 전환)</option>
+            <option value="gemini-3.8-flash">Gemini 3.8 Flash (하루 20회)</option>
+            <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (하루 20회)</option>
+            <option value="gemini-3.6-flash">Gemini 3.6 Flash (하루 20회)</option>
+            <option value="gemini-3-flash">Gemini 3 Flash (하루 20회)</option>
+            <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite (하루 500회)</option>
+            <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash Lite (하루 500회)</option>
+          </select>
+        </div>
+        <p id="keyStatusMsg" class="ai-hint">
+          키는 현재 브라우저에만 저장됩니다.
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio에서 무료 발급</a>
+        </p>
+      </div>
       <div class="guide-box">
         <ul>
           <li>모든 체크 내역과 추가/삭제한 도서는 현재 브라우저에 자동 저장됩니다.</li>
@@ -874,6 +1092,8 @@
   <script>
     const STORAGE_KEY = 'snu_reading_checklist_v1';
     const THEME_KEY = 'snu_reading_theme_v1';
+    const GEMINI_KEY_STORAGE = 'snu_reading_gemini_key_v1';
+    const GEMINI_MODEL_STORAGE = 'snu_reading_gemini_model_v1';
 
     const DEFAULT_BOOKS = [
       // 한국문학 (17)
@@ -1013,13 +1233,18 @@
     }
 
     function getAllCategories() {
-      const extras = [];
-      for (const b of books) {
-        if (!BASE_CATEGORIES.includes(b.category) && !extras.includes(b.category)) {
-          extras.push(b.category);
+      const present = [];
+      for (const base of BASE_CATEGORIES) {
+        if (books.some((b) => b.category === base)) {
+          present.push(base);
         }
       }
-      return [...BASE_CATEGORIES.filter((c) => books.some((b) => b.category === c) || true), ...extras];
+      for (const b of books) {
+        if (!present.includes(b.category)) {
+          present.push(b.category);
+        }
+      }
+      return present.length > 0 ? present : [...BASE_CATEGORIES];
     }
 
     function showToast(message, actionLabel, onAction) {
@@ -1130,11 +1355,16 @@
         section.className = 'category-section';
         section.innerHTML = `
           <div class="category-header">
-            <h2 class="category-title">${escapeHtml(cat)}</h2>
+            <h2 class="category-title">
+              <span>${escapeHtml(cat)}</span>
+              <button class="cat-rename-btn" type="button" title="분야 이름 수정" aria-label="${escapeHtml(cat)} 분야 이름 수정">✏️</button>
+            </h2>
             <span class="category-badge">${readInCat} / ${totalInCat.length}권</span>
           </div>
           <div class="book-list"></div>
         `;
+
+        section.querySelector('.cat-rename-btn').onclick = () => renameCategory(cat);
 
         const listEl = section.querySelector('.book-list');
         catBooks.forEach((book) => {
@@ -1154,7 +1384,10 @@
                 <div class="book-author">${escapeHtml(book.author)}</div>
               </div>
             </div>
-            <button class="delete-btn" type="button" aria-label="${escapeHtml(book.title)} 삭제" title="삭제">🗑️</button>
+            <div class="item-actions">
+              <button class="edit-btn" type="button" aria-label="${escapeHtml(book.title)} 수정 및 이동" title="수정/분야 이동">✏️</button>
+              <button class="delete-btn" type="button" aria-label="${escapeHtml(book.title)} 삭제" title="삭제">🗑️</button>
+            </div>
           `;
 
           const toggleArea = item.querySelector('.book-toggle');
@@ -1167,12 +1400,28 @@
             }
           };
 
+          item.querySelector('.edit-btn').onclick = () => openEditModal(book.id);
           item.querySelector('.delete-btn').onclick = () => deleteBook(book.id);
           listEl.appendChild(item);
         });
 
         container.appendChild(section);
       }
+    }
+
+    function renameCategory(oldName) {
+      const next = prompt(`'${oldName}' 분야의 새 이름을 입력하세요:`, oldName);
+      if (next === null) return;
+      const newName = next.trim();
+      if (!newName || newName === oldName) return;
+
+      books.forEach((b) => {
+        if (b.category === oldName) b.category = newName;
+      });
+      if (selectedCategory === oldName) selectedCategory = newName;
+      saveBooks();
+      render();
+      showToast(`분야가 '${newName}'(으)로 변경되었습니다.`);
     }
 
     function toggleBook(id) {
@@ -1258,42 +1507,375 @@
       });
     });
 
-    // Add Book
+    // Add & Edit Book
     const bookCategorySelect = document.getElementById('bookCategorySelect');
     const customCategoryGroup = document.getElementById('customCategoryGroup');
     const customCategoryInput = document.getElementById('customCategoryInput');
+    const editCategorySelect = document.getElementById('editCategorySelect');
+    const editCustomCategoryGroup = document.getElementById('editCustomCategoryGroup');
+    const editCustomCategoryInput = document.getElementById('editCustomCategoryInput');
 
-    function syncCategorySelectOptions() {
-      const current = bookCategorySelect.value;
+    function syncCategorySelectOptions(selectEl = bookCategorySelect) {
+      const current = selectEl.value;
       const cats = getAllCategories();
-      bookCategorySelect.innerHTML = '';
+      selectEl.innerHTML = '';
       cats.forEach((c) => {
         const opt = document.createElement('option');
         opt.value = c;
         opt.textContent = c;
-        bookCategorySelect.appendChild(opt);
+        selectEl.appendChild(opt);
       });
       const customOpt = document.createElement('option');
       customOpt.value = '__custom__';
       customOpt.textContent = '+ 새 분야 직접 입력';
-      bookCategorySelect.appendChild(customOpt);
-      if (cats.includes(current)) bookCategorySelect.value = current;
+      selectEl.appendChild(customOpt);
+      if (cats.includes(current)) selectEl.value = current;
+    }
+
+    function updateAiBadge() {
+      const hasKey = Boolean(localStorage.getItem(GEMINI_KEY_STORAGE));
+      const modelPref = localStorage.getItem(GEMINI_MODEL_STORAGE) || 'auto';
+      const badge = document.getElementById('aiModeBadge');
+      const hint = document.getElementById('aiHintText');
+      if (hasKey) {
+        badge.textContent = modelPref === 'auto' ? 'Gemini AI (자동 순환)' : modelPref;
+        hint.textContent = '저자와 제목을 대충 쓰거나 애매하게 설명해도 도서를 찾아 채워줍니다.';
+      } else {
+        badge.textContent = '기본 자동 정리';
+        hint.innerHTML = '기본 정리가 동작합니다. 더 정확한 AI 교정을 쓰려면 <strong>⚙️ 설정</strong>에서 무료 Gemini API 키를 입력하세요.';
+      }
     }
 
     document.getElementById('openAddBtn').addEventListener('click', () => {
-      syncCategorySelectOptions();
+      syncCategorySelectOptions(bookCategorySelect);
       if (selectedCategory !== '전체') {
         bookCategorySelect.value = selectedCategory;
       }
       customCategoryGroup.style.display = 'none';
+      document.getElementById('aiRawInput').value = '';
+      document.getElementById('aiCandidates').style.display = 'none';
+      document.getElementById('aiCandidates').innerHTML = '';
+      updateAiBadge();
       openModal('addModal');
-      setTimeout(() => document.getElementById('bookTitleInput').focus(), 100);
+      setTimeout(() => document.getElementById('aiRawInput').focus(), 100);
     });
 
     bookCategorySelect.addEventListener('change', () => {
       const isCustom = bookCategorySelect.value === '__custom__';
       customCategoryGroup.style.display = isCustom ? 'block' : 'none';
       customCategoryInput.required = isCustom;
+    });
+
+    editCategorySelect.addEventListener('change', () => {
+      const isCustom = editCategorySelect.value === '__custom__';
+      editCustomCategoryGroup.style.display = isCustom ? 'block' : 'none';
+      editCustomCategoryInput.required = isCustom;
+    });
+
+    function openEditModal(id) {
+      const book = books.find((b) => b.id === id);
+      if (!book) return;
+      syncCategorySelectOptions(editCategorySelect);
+      document.getElementById('editBookId').value = book.id;
+      document.getElementById('editTitleInput').value = book.title;
+      document.getElementById('editAuthorInput').value = book.author;
+      editCategorySelect.value = book.category;
+      editCustomCategoryGroup.style.display = 'none';
+      editCustomCategoryInput.required = false;
+      editCustomCategoryInput.value = '';
+      openModal('editModal');
+    }
+
+    document.getElementById('editBookForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editBookId').value;
+      const book = books.find((b) => b.id === id);
+      if (!book) return;
+
+      const title = document.getElementById('editTitleInput').value.trim();
+      const author = document.getElementById('editAuthorInput').value.trim() || '저자 미상';
+      let category = editCategorySelect.value;
+      if (category === '__custom__') {
+        category = editCustomCategoryInput.value.trim() || '기타';
+      }
+      if (!title) return;
+
+      const moved = book.category !== category;
+      book.title = title;
+      book.author = author;
+      book.category = category;
+      saveBooks();
+      if (moved && selectedCategory !== '전체') {
+        selectedCategory = category;
+      }
+      render();
+      closeModal('editModal');
+      showToast(moved ? `'${title}' → '${category}'(으)로 이동됨` : `'${title}' 수정되었습니다.`);
+    });
+
+    // AI Book Parser (Gemini API + Smart Local Fallback)
+    function localSmartParse(raw) {
+      const typoMap = [
+        [/마키아밸리/g, '니콜로 마키아벨리'],
+        [/생택쥐페리|생떽쥐페리/g, '앙투안 드 생텍쥐페리'],
+        [/유발하라리/g, '유발 하라리'],
+        [/조지오웰/g, '조지 오웰'],
+        [/제레드다이아몬드|제레드 다이아몬드/g, '재레드 다이아몬드'],
+        [/도스토예프스키|도스또예프스키/g, '표도르 도스토예프스키'],
+        [/헤르만헤세/g, '헤르만 헤세'],
+        [/베르나르베르베르/g, '베르나르 베르베르'],
+        [/알베르카뮈|카뮈/g, '알베르 카뮈'],
+        [/니체/g, '프리드리히 니체'],
+        [/칸트/g, '임마누엘 칸트']
+      ];
+
+      let text = raw.trim().replace(/\s+/g, ' ');
+      let title = text;
+      let author = '';
+
+      const sepMatch = text.match(/^(.+?)\s*[-–/:|,]\s*(.+)$/);
+      if (sepMatch) {
+        const part1 = sepMatch[1].trim();
+        const part2 = sepMatch[2].trim();
+        if (part1.length <= part2.length && part1.split(' ').length <= 2) {
+          author = part1;
+          title = part2;
+        } else {
+          title = part1;
+          author = part2;
+        }
+      } else {
+        const words = text.split(' ');
+        if (words.length >= 2) {
+          const first = words[0];
+          const rest = words.slice(1).join(' ');
+          const looksLikeAuthor = typoMap.some(([re]) => re.test(first)) || first.length <= 4;
+          if (looksLikeAuthor) {
+            author = first;
+            title = rest;
+          } else {
+            title = words.slice(0, -1).join(' ');
+            author = words[words.length - 1];
+          }
+        }
+      }
+
+      for (const [re, fixed] of typoMap) {
+        if (author) author = author.replace(re, fixed);
+        title = title.replace(re, fixed);
+      }
+
+      const combined = `${title} ${author}`.toLowerCase();
+      let category = selectedCategory !== '전체' ? selectedCategory : '외국문학';
+      if (/과학|유전자|엔트로피|카오스|코스모스|물리|양자|진화|사피엔스|총균쇠|뇌/.test(combined)) {
+        category = '과학기술';
+      } else if (/논어|맹자|장자|삼국유사|다산|퇴계|율곡|동양|주역|공자/.test(combined)) {
+        category = '동양사상';
+      } else if (/군주론|통치론|국가|자본론|자유론|니체|칸트|마키아벨리|로크|플라톤|철학|사상/.test(combined)) {
+        category = '서양사상';
+      } else if (/토지|광장|삼대|춘향전|구운몽|김영하|한강|박경리|이광수|윤동주/.test(combined)) {
+        category = '한국문학';
+      }
+
+      return { title: title.trim(), author: author.trim() || '저자 미상', category };
+    }
+
+    async function callGeminiModel(model, prompt, apiKey) {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
+          })
+        }
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg = data?.error?.message || `HTTP ${res.status}`;
+        const err = new Error(msg);
+        err.status = res.status;
+        throw err;
+      }
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) throw new Error('AI 응답이 비어 있습니다.');
+      const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+      return JSON.parse(cleaned);
+    }
+
+    const AUTO_MODEL_CHAIN = [
+      'gemini-3.8-flash',
+      'gemini-4-hydrogen',
+      'gemini-3.6-flash',
+      'gemini-3-flash',
+      'gemini-3.5-flash-lite',
+      'gemini-3.1-flash-lite',
+      'gemini-2.5-flash-lite'
+    ];
+
+    async function findAvailableFlashModels(apiKey) {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+      if (!res.ok) return [];
+      const data = await res.json();
+      return (data.models || [])
+        .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+        .map((m) => m.name.replace(/^models\//, ''))
+        .filter((name) => /gemini/i.test(name) && !/tts|image|audio|embedding|live|robotics/i.test(name));
+    }
+
+    async function parseWithGemini(raw, apiKey) {
+      const cats = getAllCategories();
+      const prompt = `사용자가 책 제목/저자를 대충 입력하거나 애매한 단서(줄거리, 키워드, 저자명만 등)를 입력했습니다.
+입력: "${raw}"
+기존 분야 목록: ${JSON.stringify(cats)}
+규칙:
+1. 입력이 특정 책 1권으로 명확하면(오타 포함) ambiguous: false 로 두고 candidates에 1권만 넣으세요.
+2. 입력이 애매하거나(저자 이름만, 주제/줄거리 설명, 동명이인/유사 도서 등) 여러 책이 해당될 수 있으면 ambiguous: true 로 두고 가장 가능성이 높은 책 2~4권을 찾아 candidates에 넣으세요.
+3. 각 항목은 {"title":"올바른 한국어 도서명","author":"올바른 저자명(성+이름)","category":"기존 분야 중 가장 어울리는 것 또는 2~5글자 한국어 분야명","desc":"15~30자 내외 한 줄 설명"} 형식이어야 합니다.
+반드시 {"ambiguous": boolean, "candidates": [...]} JSON 객체만 반환하세요.`;
+
+      const preferred = localStorage.getItem(GEMINI_MODEL_STORAGE) || 'auto';
+      const tryList = preferred === 'auto'
+        ? [...AUTO_MODEL_CHAIN]
+        : [preferred, ...AUTO_MODEL_CHAIN.filter((m) => m !== preferred)];
+
+      let lastErr = null;
+      const tried = new Set();
+
+      for (const model of tryList) {
+        tried.add(model);
+        try {
+          const parsed = await callGeminiModel(model, prompt, apiKey);
+          parsed._model = model;
+          return parsed;
+        } catch (err) {
+          lastErr = err;
+          const retryable = err.status === 404 || err.status === 429 || /not found|no longer available|quota|rate limit|resource exhausted/i.test(err.message);
+          if (!retryable) throw err;
+        }
+      }
+
+      const dynamicModels = await findAvailableFlashModels(apiKey);
+      for (const model of dynamicModels) {
+        if (tried.has(model)) continue;
+        try {
+          const parsed = await callGeminiModel(model, prompt, apiKey);
+          parsed._model = model;
+          return parsed;
+        } catch (err) {
+          lastErr = err;
+          const retryable = err.status === 404 || err.status === 429 || /not found|no longer available|quota|rate limit|resource exhausted/i.test(err.message);
+          if (!retryable) throw err;
+        }
+      }
+
+      throw lastErr || new Error('사용 가능한 Gemini 모델을 찾지 못했습니다.');
+    }
+
+    function renderAiCandidates(candidates) {
+      const box = document.getElementById('aiCandidates');
+      if (!candidates || candidates.length === 0) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+      }
+
+      box.innerHTML = '<div class="ai-cand-label">찾은 도서 후보 (터치하면 아래에 입력됩니다)</div>';
+      candidates.forEach((cand, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `ai-cand-btn${idx === 0 ? ' selected' : ''}`;
+        btn.innerHTML = `
+          <div class="ai-cand-title">${escapeHtml(cand.title)}</div>
+          <div class="ai-cand-meta">${escapeHtml(cand.author)} · ${escapeHtml(cand.category)}</div>
+          ${cand.desc ? `<div class="ai-cand-desc">${escapeHtml(cand.desc)}</div>` : ''}
+        `;
+        btn.onclick = () => {
+          box.querySelectorAll('.ai-cand-btn').forEach((b) => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          applyParsedBookToForm(cand);
+        };
+        box.appendChild(btn);
+      });
+      box.style.display = 'flex';
+    }
+
+    function applyParsedBookToForm(parsed) {
+      document.getElementById('bookTitleInput').value = parsed.title || '';
+      document.getElementById('bookAuthorInput').value = parsed.author || '';
+
+      syncCategorySelectOptions(bookCategorySelect);
+      const cats = getAllCategories();
+      if (parsed.category && cats.includes(parsed.category)) {
+        bookCategorySelect.value = parsed.category;
+        customCategoryGroup.style.display = 'none';
+        customCategoryInput.required = false;
+      } else if (parsed.category) {
+        bookCategorySelect.value = '__custom__';
+        customCategoryGroup.style.display = 'block';
+        customCategoryInput.required = true;
+        customCategoryInput.value = parsed.category;
+      }
+    }
+
+    const aiParseBtn = document.getElementById('aiParseBtn');
+    const aiRawInput = document.getElementById('aiRawInput');
+
+    async function handleAiParse() {
+      const raw = aiRawInput.value.trim();
+      if (!raw) {
+        showToast('도서 제목이나 단서를 먼저 입력해 주세요.');
+        aiRawInput.focus();
+        return;
+      }
+
+      const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+      const candBox = document.getElementById('aiCandidates');
+      candBox.style.display = 'none';
+      candBox.innerHTML = '';
+      aiParseBtn.disabled = true;
+      aiParseBtn.textContent = '찾는 중...';
+
+      try {
+        if (apiKey) {
+          const res = await parseWithGemini(raw, apiKey);
+          const list = Array.isArray(res.candidates) ? res.candidates : [];
+          if (list.length > 0) {
+            applyParsedBookToForm(list[0]);
+            const modelTag = res._model ? ` (${res._model})` : '';
+            if (res.ambiguous || list.length > 1) {
+              renderAiCandidates(list);
+              showToast(`도서 후보 ${list.length}권을 찾았습니다${modelTag}`);
+            } else {
+              showToast(`도서 정보를 정리했습니다${modelTag}`);
+            }
+          } else {
+            throw new Error('후보 없음');
+          }
+        } else {
+          const fallback = localSmartParse(raw);
+          applyParsedBookToForm(fallback);
+          showToast('기본 자동 정리로 채웠습니다. (애매한 검색은 Gemini 키 필요)');
+        }
+      } catch (err) {
+        const fallback = localSmartParse(raw);
+        applyParsedBookToForm(fallback);
+        document.getElementById('aiHintText').innerHTML = `<span style="color: var(--danger);">⚠️ AI 연결 오류: ${escapeHtml(err.message)}</span>`;
+        showToast('AI 연결에 실패해 기본 정리로 채웠습니다.');
+      } finally {
+        aiParseBtn.disabled = false;
+        aiParseBtn.textContent = '✨ 찾기';
+      }
+    }
+
+    aiParseBtn.addEventListener('click', handleAiParse);
+    aiRawInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleAiParse();
+      }
     });
 
     document.getElementById('addBookForm').addEventListener('submit', (e) => {
@@ -1359,8 +1941,71 @@
       closeModal('installModal');
     });
 
-    // Manage Modal: Export / Import / Reset
-    document.getElementById('manageBtn').addEventListener('click', () => openModal('manageModal'));
+    // Manage Modal: Gemini Key / Model / Export / Import / Reset
+    const geminiKeyInput = document.getElementById('geminiKeyInput');
+    const geminiModelSelect = document.getElementById('geminiModelSelect');
+    const saveGeminiKeyBtn = document.getElementById('saveGeminiKeyBtn');
+    const keyStatusBadge = document.getElementById('keyStatusBadge');
+    const keyStatusMsg = document.getElementById('keyStatusMsg');
+
+    function renderKeyStatus() {
+      const saved = localStorage.getItem(GEMINI_KEY_STORAGE);
+      if (saved) {
+        keyStatusBadge.textContent = '✅ 저장됨';
+        keyStatusBadge.style.color = 'var(--accent)';
+      } else {
+        keyStatusBadge.textContent = '미설정';
+        keyStatusBadge.style.color = 'var(--text-muted)';
+      }
+    }
+
+    geminiModelSelect.addEventListener('change', () => {
+      localStorage.setItem(GEMINI_MODEL_STORAGE, geminiModelSelect.value);
+      updateAiBadge();
+      showToast(`AI 모델이 '${geminiModelSelect.options[geminiModelSelect.selectedIndex].text.split(' (')[0]}'(으)로 설정되었습니다.`);
+    });
+
+    document.getElementById('manageBtn').addEventListener('click', () => {
+      geminiKeyInput.value = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
+      geminiModelSelect.value = localStorage.getItem(GEMINI_MODEL_STORAGE) || 'auto';
+      renderKeyStatus();
+      openModal('manageModal');
+    });
+
+    saveGeminiKeyBtn.addEventListener('click', async () => {
+      const val = geminiKeyInput.value.replace(/['"\s]/g, '');
+      geminiKeyInput.value = val;
+      if (!val) {
+        localStorage.removeItem(GEMINI_KEY_STORAGE);
+        renderKeyStatus();
+        updateAiBadge();
+        keyStatusMsg.textContent = 'API 키가 삭제되었습니다.';
+        showToast('Gemini API 키가 삭제되었습니다.');
+        return;
+      }
+
+      saveGeminiKeyBtn.disabled = true;
+      saveGeminiKeyBtn.textContent = '확인 중...';
+      keyStatusBadge.textContent = '확인 중...';
+
+      try {
+        const testRes = await parseWithGemini('군주론', val);
+        localStorage.setItem(GEMINI_KEY_STORAGE, val);
+        renderKeyStatus();
+        updateAiBadge();
+        keyStatusMsg.innerHTML = `<span style="color: var(--accent); font-weight: 700;">✅ 연결 테스트 성공! (${escapeHtml(testRes._model || 'Gemini')})</span>`;
+        showToast('Gemini AI가 정상 연결되어 활성화되었습니다.');
+      } catch (err) {
+        localStorage.setItem(GEMINI_KEY_STORAGE, val);
+        renderKeyStatus();
+        updateAiBadge();
+        keyStatusMsg.innerHTML = `<span style="color: var(--danger);">⚠️ 키는 저장되었으나 연결 테스트 실패: ${escapeHtml(err.message)}</span>`;
+        showToast('API 키 연결 테스트에 실패했습니다.');
+      } finally {
+        saveGeminiKeyBtn.disabled = false;
+        saveGeminiKeyBtn.textContent = '저장·확인';
+      }
+    });
 
     document.getElementById('exportBtn').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(books, null, 2)], { type: 'application/json' });
