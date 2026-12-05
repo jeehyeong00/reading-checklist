@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1E3A5F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="독서 체크리스트" />
+  <meta name="description" content="서울대학교 권장도서 100선 기반 모바일 독서 체크리스트" />
+  <title>독서 체크리스트</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon.svg" />
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --surface: #FFFFFF;
+      --surface-alt: #F1F5F9;
+      --text: #1E293B;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --primary: #1E3A5F;
+      --primary-light: #2D5A88;
+      --accent: #10B981;
+      --accent-soft: #D1FAE5;
+      --danger: #EF4444;
+      --danger-soft: #FEE2E2;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0F172A;
+      --surface: #1E293B;
+      --surface-alt: #334155;
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --border: #334155;
+      --primary: #38BDF8;
+      --primary-light: #0284C7;
+      --accent: #34D399;
+      --accent-soft: rgba(16, 185, 129, 0.18);
+      --danger: #F87171;
+      --danger-soft: rgba(239, 68, 68, 0.18);
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top);
+      backdrop-filter: blur(10px);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 58px;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn.primary {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: transparent;
+    }
+
+    [data-theme="dark"] .icon-btn.primary {
+      color: #0F172A;
+    }
+
+    /* Progress Card */
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-top: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+
+    .progress-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .progress-stat {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+
+    .cat-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .cat-mini {
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .cat-mini.active {
+      border-color: var(--primary);
+    }
+
+    .cat-mini-name {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-right: 4px;
+    }
+
+    .cat-mini-count {
+      font-weight: 700;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    /* Controls: Search & Filters */
+    .controls {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box input {
+      width: 100%;
+      height: 44px;
+      padding: 0 40px 0 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--text-muted);
+      pointer-events: none;
+      font-size: 1rem;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 1rem;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear.visible {
+      display: flex;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .filter-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill {
+      flex-shrink: 0;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    [data-theme="dark"] .pill.active {
+      color: #0F172A;
+    }
+
+    .status-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .status-pill {
+      flex: 1;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .status-pill.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Book List */
+    .category-section {
+      margin-top: 20px;
+    }
+
+    .category-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+
+    .category-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .category-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+    }
+
+    .book-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .book-item {
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 12px;
+      gap: 12px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+      transition: opacity 0.2s ease, border-color 0.2s ease;
+    }
+
+    .book-item.checked {
+      border-color: var(--accent);
+      background: linear-gradient(to right, var(--accent-soft), var(--surface) 28%);
+    }
+
+    .book-toggle {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-ui {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: var(--surface);
+      transition: all 0.15s ease;
+      font-size: 0.95rem;
+      color: #FFFFFF;
+    }
+
+    .book-item.checked .checkbox-ui {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .book-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .book-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .book-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .book-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      word-break: keep-all;
+    }
+
+    .book-item.checked .book-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .book-custom-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      color: var(--primary);
+    }
+
+    .book-author {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .delete-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .delete-btn:hover, .delete-btn:active {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--text-muted);
+    }
+
+    .empty-state p {
+      margin: 6px 0 0;
+      font-size: 0.92rem;
+    }
+
+    /* Floating Action Button */
+    .fab {
+      position: fixed;
+      right: 18px;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      z-index: 40;
+      height: 54px;
+      padding: 0 20px;
+      border-radius: 999px;
+      border: none;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 0.98rem;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(30, 58, 95, 0.35);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s ease;
+    }
+
+    [data-theme="dark"] .fab {
+      color: #0F172A;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .fab:active {
+      transform: scale(0.95);
+    }
+
+    /* Modals (Bottom sheet style on mobile) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border-radius: 20px 20px 0 0;
+      padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
+      box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.2);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    @media (min-width: 600px) {
+      .modal {
+        border-radius: 18px;
+        padding: 24px;
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-block {
+      width: 100%;
+      height: 46px;
+      border-radius: 12px;
+      border: none;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    [data-theme="dark"] .btn-block {
+      color: #0F172A;
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    [data-theme="dark"] .btn-secondary {
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .guide-box {
+      background: var(--surface-alt);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+    }
+
+    .guide-box h3 {
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+    }
+
+    .guide-box ol, .guide-box ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .guide-box li {
+      margin-bottom: 4px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(86px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: #1E293B;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 80;
+      max-width: calc(100vw - 32px);
+    }
+
+    .toast.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-action {
+      background: none;
+      border: none;
+      color: #38BDF8;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <div class="brand">
+        <img src="./icon.svg" alt="앱 아이콘" class="brand-icon" onerror="this.style.display='none'" />
+        <h1>독서 체크리스트</h1>
+      </div>
+      <div class="header-actions">
+        <button id="installBtn" class="icon-btn primary" type="button" title="모바일 앱 설치 안내">📲 앱 설치</button>
+        <button id="themeBtn" class="icon-btn" type="button" aria-label="테마 전환">🌙</button>
+        <button id="manageBtn" class="icon-btn" type="button" aria-label="데이터 관리">⚙️</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="progress-card" aria-label="독서 진행률">
+      <div class="progress-top">
+        <span class="progress-title">전체 독서 달성률</span>
+        <span id="totalStat" class="progress-stat">0 / 100권 (0%)</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div id="totalBar" class="progress-bar-fill"></div>
+      </div>
+      <div id="catSummaryGrid" class="cat-summary-grid"></div>
+    </section>
+
+    <section class="controls" aria-label="검색 및 필터">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input id="searchInput" type="search" placeholder="도서명 또는 저자 검색..." autocomplete="off" />
+        <button id="searchClear" class="search-clear" type="button" aria-label="검색어 지우기">×</button>
+      </div>
+
+      <div id="categoryTabs" class="filter-row" role="tablist"></div>
+
+      <div class="status-row">
+        <button class="status-pill active" data-status="all" type="button">전체 보기</button>
+        <button class="status-pill" data-status="unread" type="button">읽지 않음</button>
+        <button class="status-pill" data-status="read" type="button">읽음 완료</button>
+      </div>
+    </section>
+
+    <section id="bookListContainer" aria-live="polite"></section>
+  </main>
+
+  <button id="openAddBtn" class="fab" type="button">＋ 도서 추가</button>
+
+  <!-- Add Book Modal -->
+  <div id="addModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="addModalTitle">새 도서 추가</h2>
+        <button class="close-btn" data-close="addModal" type="button">×</button>
+      </div>
+      <form id="addBookForm">
+        <div class="form-group">
+          <label for="bookTitleInput">도서명 *</label>
+          <input id="bookTitleInput" type="text" placeholder="예: 사피엔스" required />
+        </div>
+        <div class="form-group">
+          <label for="bookAuthorInput">저자</label>
+          <input id="bookAuthorInput" type="text" placeholder="예: 유발 하라리 (미입력 시 '저자 미상')" />
+        </div>
+        <div class="form-group">
+          <label for="bookCategorySelect">분야</label>
+          <select id="bookCategorySelect">
+            <option value="한국문학">한국문학</option>
+            <option value="외국문학">외국문학</option>
+            <option value="동양사상">동양사상</option>
+            <option value="서양사상">서양사상</option>
+            <option value="과학기술">과학기술</option>
+            <option value="__custom__">+ 새 분야 직접 입력</option>
+          </select>
+        </div>
+        <div id="customCategoryGroup" class="form-group" style="display: none;">
+          <label for="customCategoryInput">새 분야 이름 *</label>
+          <input id="customCategoryInput" type="text" placeholder="예: 경제/경영, 자기계발" />
+        </div>
+        <button class="btn-block" type="submit">목록에 추가하기</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Install App Guide Modal -->
+  <div id="installModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="installModalTitle">📱 휴대폰 앱으로 설치하기</h2>
+        <button class="close-btn" data-close="installModal" type="button">×</button>
+      </div>
+      <div id="nativeInstallArea" style="display: none; margin-bottom: 12px;">
+        <button id="nativeInstallBtn" class="btn-block" type="button">지금 바로 앱으로 설치하기</button>
+      </div>
+      <div class="guide-box">
+        <h3>🤖 안드로이드 (Chrome / 삼성 인터넷)</h3>
+        <ol>
+          <li>웹 주소(HTTPS) 또는 로컬 서버로 접속한 상태에서 브라우저 우측 상단 <strong>메뉴(⋮)</strong>를 누릅니다.</li>
+          <li><strong>[앱 설치]</strong> 또는 <strong>[홈 화면에 추가]</strong>를 선택하면 앱처럼 설치됩니다.</li>
+        </ol>
+      </div>
+      <div class="guide-box">
+        <h3>🍎 아이폰 / 아이패드 (Safari)</h3>
+        <ol>
+          <li>Safari 하단의 <strong>공유 버튼(□↑)</strong>을 누릅니다.</li>
+          <li>아래로 스크롤하여 <strong>[홈 화면에 추가]</strong>를 누르면 홈 화면에 앱 아이콘이 생성됩니다.</li>
+        </ol>
+      </div>
+      <div class="guide-box">
+        <h3>💡 파일로 직접 열었을 때</h3>
+        <ul>
+          <li>스마트폰에 폴더째 옮겨 브라우저로 열어도 체크 기록은 기기 내부(<code>localStorage</code>)에 자동 저장됩니다.</li>
+          <li>웹 앱으로 설치하려면 GitHub Pages, Netlify 등에 폴더를 올린 뒤 접속해 주세요.</li>
+        </ul>
+      </div>
+      <button class="btn-block btn-secondary" data-close="installModal" type="button">닫기</button>
+    </div>
+  </div>
+
+  <!-- Manage Data Modal -->
+  <div id="manageModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="manageModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="manageModalTitle">⚙️ 데이터 및 목록 관리</h2>
+        <button class="close-btn" data-close="manageModal" type="button">×</button>
+      </div>
+      <div class="guide-box">
+        <ul>
+          <li>모든 체크 내역과 추가/삭제한 도서는 현재 브라우저에 자동 저장됩니다.</li>
+          <li>기기를 변경할 때는 백업 파일(JSON)로 내보낸 뒤 새 기기에서 불러오세요.</li>
+        </ul>
+      </div>
+      <button id="exportBtn" class="btn-block" type="button">📤 독서 기록 백업 (JSON 다운로드)</button>
+      <button id="importBtn" class="btn-block btn-secondary" type="button">📥 백업 파일 불러오기</button>
+      <input id="importFileInput" type="file" accept="application/json" style="display: none;" />
+      <button id="resetBtn" class="btn-block btn-danger" type="button" style="margin-top: 14px;">🔄 서울대 100선 기본 목록으로 초기화</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status">
+    <span id="toastMsg"></span>
+    <button id="toastAction" class="toast-action" type="button" style="display: none;">실행 취소</button>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'snu_reading_checklist_v1';
+    const THEME_KEY = 'snu_reading_theme_v1';
+
+    const DEFAULT_BOOKS = [
+      // 한국문학 (17)
+      { id: 'b1', category: '한국문학', title: '고전시가선집', author: '여러 시인', read: false },
+      { id: 'b2', category: '한국문학', title: '연암산문선', author: '박지원', read: false },
+      { id: 'b3', category: '한국문학', title: '구운몽', author: '김만중', read: false },
+      { id: 'b4', category: '한국문학', title: '춘향전', author: '작자 미상', read: false },
+      { id: 'b5', category: '한국문학', title: '한중록', author: '혜경궁 홍씨', read: false },
+      { id: 'b6', category: '한국문학', title: '청구야담', author: '작자 미상', read: false },
+      { id: 'b7', category: '한국문학', title: '무정', author: '이광수', read: false },
+      { id: 'b8', category: '한국문학', title: '삼대', author: '염상섭', read: false },
+      { id: 'b9', category: '한국문학', title: '천변풍경', author: '박태원', read: false },
+      { id: 'b10', category: '한국문학', title: '고향', author: '이기영', read: false },
+      { id: 'b11', category: '한국문학', title: '탁류', author: '채만식', read: false },
+      { id: 'b12', category: '한국문학', title: '인간문제', author: '강경애', read: false },
+      { id: 'b13', category: '한국문학', title: '정지용 전집', author: '정지용', read: false },
+      { id: 'b14', category: '한국문학', title: '백석 시전집', author: '백석', read: false },
+      { id: 'b15', category: '한국문학', title: '카인의 후예', author: '황순원', read: false },
+      { id: 'b16', category: '한국문학', title: '토지', author: '박경리', read: false },
+      { id: 'b17', category: '한국문학', title: '광장', author: '최인훈', read: false },
+
+      // 외국문학 (31)
+      { id: 'b18', category: '외국문학', title: '당시선', author: '여러 시인', read: false },
+      { id: 'b19', category: '외국문학', title: '홍루몽', author: '조설근', read: false },
+      { id: 'b20', category: '외국문학', title: '루쉰 전집', author: '루쉰', read: false },
+      { id: 'b21', category: '외국문학', title: '변신인형', author: '왕멍', read: false },
+      { id: 'b22', category: '외국문학', title: '마음', author: '나쓰메 소세키', read: false },
+      { id: 'b23', category: '외국문학', title: '설국', author: '가와바타 야스나리', read: false },
+      { id: 'b24', category: '외국문학', title: '일리아스 / 오디세이아', author: '호메로스', read: false },
+      { id: 'b25', category: '외국문학', title: '변신 이야기', author: '오비디우스', read: false },
+      { id: 'b26', category: '외국문학', title: '그리스 비극선집', author: '아이스퀼로스·소포클레스·에우리피데스', read: false },
+      { id: 'b27', category: '외국문학', title: '신곡', author: '단테', read: false },
+      { id: 'b28', category: '외국문학', title: '그리스 로마 신화', author: '토마스 불핀치 등', read: false },
+      { id: 'b29', category: '외국문학', title: '셰익스피어 희곡선 / 전집', author: '윌리엄 셰익스피어', read: false },
+      { id: 'b30', category: '외국문학', title: '위대한 유산', author: '찰스 디킨스', read: false },
+      { id: 'b31', category: '외국문학', title: '주홍글씨', author: '나다니엘 호손', read: false },
+      { id: 'b32', category: '외국문학', title: '젊은 예술가의 초상', author: '제임스 조이스', read: false },
+      { id: 'b33', category: '외국문학', title: '허클베리 핀의 모험', author: '마크 트웨인', read: false },
+      { id: 'b34', category: '외국문학', title: '황무지', author: 'T.S. 엘리엇', read: false },
+      { id: 'b35', category: '외국문학', title: '보바리 부인', author: '구스타브 플로베르', read: false },
+      { id: 'b36', category: '외국문학', title: '스완네 집 쪽으로', author: '마르셀 프루스트', read: false },
+      { id: 'b37', category: '외국문학', title: '인간의 조건', author: '앙드레 말로', read: false },
+      { id: 'b38', category: '외국문학', title: '파우스트', author: '요한 볼프강 폰 괴테', read: false },
+      { id: 'b39', category: '외국문학', title: '마의 산', author: '토마스 만', read: false },
+      { id: 'b40', category: '외국문학', title: '변신', author: '프란츠 카프카', read: false },
+      { id: 'b41', category: '외국문학', title: '양철북', author: '귄터 그라스', read: false },
+      { id: 'b42', category: '외국문학', title: '돈 키호테', author: '미겔 데 세르반테스', read: false },
+      { id: 'b43', category: '외국문학', title: '백년 동안의 고독', author: '가브리엘 가르시아 마르케스', read: false },
+      { id: 'b44', category: '외국문학', title: '픽션들', author: '호르헤 루이스 보르헤스', read: false },
+      { id: 'b45', category: '외국문학', title: '고도를 기다리며', author: '사뮈엘 베케트', read: false },
+      { id: 'b46', category: '외국문학', title: '카라마조프 가의 형제들', author: '표도르 도스토예프스키', read: false },
+      { id: 'b47', category: '외국문학', title: '안나 카레니나', author: '레프 톨스토이', read: false },
+      { id: 'b48', category: '외국문학', title: '체호프 희곡선', author: '안톤 체호프', read: false },
+
+      // 동양사상 (14)
+      { id: 'b49', category: '동양사상', title: '삼국유사', author: '일연', read: false },
+      { id: 'b50', category: '동양사상', title: '보조법어', author: '지눌', read: false },
+      { id: 'b51', category: '동양사상', title: '퇴계문선', author: '이황', read: false },
+      { id: 'b52', category: '동양사상', title: '율곡문선', author: '이이', read: false },
+      { id: 'b53', category: '동양사상', title: '다산문선', author: '정약용', read: false },
+      { id: 'b54', category: '동양사상', title: '주역', author: '작자 미상', read: false },
+      { id: 'b55', category: '동양사상', title: '논어', author: '공자', read: false },
+      { id: 'b56', category: '동양사상', title: '맹자', author: '맹자', read: false },
+      { id: 'b57', category: '동양사상', title: '대학·중용', author: '증자·자사', read: false },
+      { id: 'b58', category: '동양사상', title: '제자백가선', author: '여러 철학자', read: false },
+      { id: 'b59', category: '동양사상', title: '장자', author: '장자', read: false },
+      { id: 'b60', category: '동양사상', title: '아함경', author: '작자 미상', read: false },
+      { id: 'b61', category: '동양사상', title: '사기열전', author: '사마천', read: false },
+      { id: 'b62', category: '동양사상', title: '우파니샤드', author: '작자 미상', read: false },
+
+      // 서양사상 (27)
+      { id: 'b63', category: '서양사상', title: '역사', author: '헤로도토스', read: false },
+      { id: 'b64', category: '서양사상', title: '의무론', author: '키케로', read: false },
+      { id: 'b65', category: '서양사상', title: '국가', author: '플라톤', read: false },
+      { id: 'b66', category: '서양사상', title: '니코마코스 윤리학', author: '아리스토텔레스', read: false },
+      { id: 'b67', category: '서양사상', title: '고백록', author: '아우구스티누스', read: false },
+      { id: 'b68', category: '서양사상', title: '군주론', author: '니콜로 마키아벨리', read: false },
+      { id: 'b69', category: '서양사상', title: '방법서설', author: '르네 데카르트', read: false },
+      { id: 'b70', category: '서양사상', title: '리바이어던', author: '토머스 홉스', read: false },
+      { id: 'b71', category: '서양사상', title: '통치론 (정부론)', author: '존 로크', read: false },
+      { id: 'b72', category: '서양사상', title: '법의 정신', author: '몽테스키외', read: false },
+      { id: 'b73', category: '서양사상', title: '에밀', author: '장 자크 루소', read: false },
+      { id: 'b74', category: '서양사상', title: '국부론', author: '애덤 스미스', read: false },
+      { id: 'b75', category: '서양사상', title: '연방주의자 페이퍼', author: '알렉산더 해밀턴 외', read: false },
+      { id: 'b76', category: '서양사상', title: '미국의 민주주의', author: '알렉시 드 토크빌', read: false },
+      { id: 'b77', category: '서양사상', title: '실천이성비판', author: '임마누엘 칸트', read: false },
+      { id: 'b78', category: '서양사상', title: '자유론', author: '존 스튜어트 밀', read: false },
+      { id: 'b79', category: '서양사상', title: '자본론 1권', author: '칼 마르크스', read: false },
+      { id: 'b80', category: '서양사상', title: '도덕계보학', author: '프리드리히 니체', read: false },
+      { id: 'b81', category: '서양사상', title: '꿈의 해석', author: '지그문트 프로이트', read: false },
+      { id: 'b82', category: '서양사상', title: '프로테스탄티즘의 윤리와 자본주의 정신', author: '막스 베버', read: false },
+      { id: 'b83', category: '서양사상', title: '감시와 처벌', author: '미셸 푸코', read: false },
+      { id: 'b84', category: '서양사상', title: '간디 자서전', author: '마하트마 간디', read: false },
+      { id: 'b85', category: '서양사상', title: '물질 문명과 자본주의', author: '페르낭 브로델', read: false },
+      { id: 'b86', category: '서양사상', title: '홉스봄 4부작 (혁명·자본·제국·극단의 시대)', author: '에릭 홉스봄', read: false },
+      { id: 'b87', category: '서양사상', title: '슬픈 열대', author: '클로드 레비스트로스', read: false },
+      { id: 'b88', category: '서양사상', title: '문학과 예술의 사회사', author: '아놀드 하우저', read: false },
+      { id: 'b89', category: '서양사상', title: '미디어의 이해', author: '마셜 맥루한', read: false },
+
+      // 과학기술 (11)
+      { id: 'b90', category: '과학기술', title: '같기도 하고, 아니 같기도 하고', author: '로알드 호프만', read: false },
+      { id: 'b91', category: '과학기술', title: '과학고전선집', author: '여러 과학자', read: false },
+      { id: 'b92', category: '과학기술', title: '신기관', author: '프랜시스 베이컨', read: false },
+      { id: 'b93', category: '과학기술', title: '종의 기원', author: '찰스 다윈', read: false },
+      { id: 'b94', category: '과학기술', title: '과학혁명의 구조', author: '토머스 쿤', read: false },
+      { id: 'b95', category: '과학기술', title: '괴델, 에셔, 바흐', author: '더글러스 호프스태터', read: false },
+      { id: 'b96', category: '과학기술', title: '부분과 전체', author: '베르너 하이젠베르크', read: false },
+      { id: 'b97', category: '과학기술', title: '엔트로피', author: '제러미 리프킨', read: false },
+      { id: 'b98', category: '과학기술', title: '이기적 유전자', author: '리처드 도킨스', read: false },
+      { id: 'b99', category: '과학기술', title: '카오스', author: '제임스 글릭', read: false },
+      { id: 'b100', category: '과학기술', title: '객관성의 칼날', author: '존 길리스피', read: false }
+    ];
+
+    const BASE_CATEGORIES = ['한국문학', '외국문학', '동양사상', '서양사상', '과학기술'];
+
+    let books = loadBooks();
+    let selectedCategory = '전체';
+    let selectedStatus = 'all';
+    let searchQuery = '';
+    let lastDeleted = null;
+    let toastTimer = null;
+    let deferredInstallPrompt = null;
+
+    function loadBooks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_BOOKS);
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : structuredClone(DEFAULT_BOOKS);
+      } catch {
+        return structuredClone(DEFAULT_BOOKS);
+      }
+    }
+
+    function saveBooks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+    }
+
+    function getAllCategories() {
+      const extras = [];
+      for (const b of books) {
+        if (!BASE_CATEGORIES.includes(b.category) && !extras.includes(b.category)) {
+          extras.push(b.category);
+        }
+      }
+      return [...BASE_CATEGORIES.filter((c) => books.some((b) => b.category === c) || true), ...extras];
+    }
+
+    function showToast(message, actionLabel, onAction) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      const toastAction = document.getElementById('toastAction');
+      toastMsg.textContent = message;
+
+      if (actionLabel && onAction) {
+        toastAction.textContent = actionLabel;
+        toastAction.style.display = 'inline-block';
+        toastAction.onclick = () => {
+          onAction();
+          toast.classList.remove('show');
+        };
+      } else {
+        toastAction.style.display = 'none';
+        toastAction.onclick = null;
+      }
+
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 4000);
+    }
+
+    function renderProgress() {
+      const total = books.length;
+      const readCount = books.filter((b) => b.read).length;
+      const pct = total === 0 ? 0 : Math.round((readCount / total) * 100);
+
+      document.getElementById('totalStat').textContent = `${readCount} / ${total}권 (${pct}%)`;
+      document.getElementById('totalBar').style.width = `${pct}%`;
+
+      const grid = document.getElementById('catSummaryGrid');
+      const categories = getAllCategories();
+      grid.innerHTML = '';
+
+      for (const cat of categories) {
+        const catBooks = books.filter((b) => b.category === cat);
+        if (catBooks.length === 0) continue;
+        const catRead = catBooks.filter((b) => b.read).length;
+
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = `cat-mini${selectedCategory === cat ? ' active' : ''}`;
+        el.innerHTML = `<span class="cat-mini-name">${escapeHtml(cat)}</span><span class="cat-mini-count">${catRead}/${catBooks.length}</span>`;
+        el.onclick = () => {
+          selectedCategory = selectedCategory === cat ? '전체' : cat;
+          render();
+        };
+        grid.appendChild(el);
+      }
+    }
+
+    function renderCategoryTabs() {
+      const tabs = document.getElementById('categoryTabs');
+      const categories = ['전체', ...getAllCategories().filter((c) => books.some((b) => b.category === c))];
+      if (!categories.includes(selectedCategory)) selectedCategory = '전체';
+
+      tabs.innerHTML = '';
+      for (const cat of categories) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `pill${selectedCategory === cat ? ' active' : ''}`;
+        btn.textContent = cat;
+        btn.onclick = () => {
+          selectedCategory = cat;
+          render();
+        };
+        tabs.appendChild(btn);
+      }
+    }
+
+    function renderBooks() {
+      const container = document.getElementById('bookListContainer');
+      const query = searchQuery.trim().toLowerCase();
+
+      const filtered = books.filter((book) => {
+        if (selectedCategory !== '전체' && book.category !== selectedCategory) return false;
+        if (selectedStatus === 'read' && !book.read) return false;
+        if (selectedStatus === 'unread' && book.read) return false;
+        if (query) {
+          const hitTitle = book.title.toLowerCase().includes(query);
+          const hitAuthor = book.author.toLowerCase().includes(query);
+          if (!hitTitle && !hitAuthor) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div style="font-size: 2rem;">📚</div>
+            <p>조건에 해당하는 도서가 없습니다.</p>
+          </div>`;
+        return;
+      }
+
+      const categories = getAllCategories().filter((cat) => filtered.some((b) => b.category === cat));
+      container.innerHTML = '';
+
+      for (const cat of categories) {
+        const catBooks = filtered.filter((b) => b.category === cat);
+        const totalInCat = books.filter((b) => b.category === cat);
+        const readInCat = totalInCat.filter((b) => b.read).length;
+
+        const section = document.createElement('div');
+        section.className = 'category-section';
+        section.innerHTML = `
+          <div class="category-header">
+            <h2 class="category-title">${escapeHtml(cat)}</h2>
+            <span class="category-badge">${readInCat} / ${totalInCat.length}권</span>
+          </div>
+          <div class="book-list"></div>
+        `;
+
+        const listEl = section.querySelector('.book-list');
+        catBooks.forEach((book) => {
+          const globalIndex = books.findIndex((b) => b.id === book.id) + 1;
+          const item = document.createElement('div');
+          item.className = `book-item${book.read ? ' checked' : ''}`;
+
+          item.innerHTML = `
+            <div class="book-toggle" role="checkbox" aria-checked="${book.read}" tabindex="0">
+              <div class="checkbox-ui">${book.read ? '✓' : ''}</div>
+              <div class="book-info">
+                <div class="book-title-row">
+                  <span class="book-num">#${globalIndex}</span>
+                  <span class="book-title">${escapeHtml(book.title)}</span>
+                  ${book.custom ? '<span class="book-custom-tag">추가</span>' : ''}
+                </div>
+                <div class="book-author">${escapeHtml(book.author)}</div>
+              </div>
+            </div>
+            <button class="delete-btn" type="button" aria-label="${escapeHtml(book.title)} 삭제" title="삭제">🗑️</button>
+          `;
+
+          const toggleArea = item.querySelector('.book-toggle');
+          const toggleAction = () => toggleBook(book.id);
+          toggleArea.onclick = toggleAction;
+          toggleArea.onkeydown = (e) => {
+            if (e.key === ' ' || e.key === 'Enter') {
+              e.preventDefault();
+              toggleAction();
+            }
+          };
+
+          item.querySelector('.delete-btn').onclick = () => deleteBook(book.id);
+          listEl.appendChild(item);
+        });
+
+        container.appendChild(section);
+      }
+    }
+
+    function toggleBook(id) {
+      const target = books.find((b) => b.id === id);
+      if (!target) return;
+      target.read = !target.read;
+      saveBooks();
+      render();
+    }
+
+    function deleteBook(id) {
+      const idx = books.findIndex((b) => b.id === id);
+      if (idx === -1) return;
+      const [removed] = books.splice(idx, 1);
+      lastDeleted = { book: removed, index: idx };
+      saveBooks();
+      render();
+      showToast(`'${removed.title}' 삭제됨`, '실행 취소', () => {
+        if (!lastDeleted) return;
+        books.splice(lastDeleted.index, 0, lastDeleted.book);
+        lastDeleted = null;
+        saveBooks();
+        render();
+      });
+    }
+
+    function render() {
+      renderProgress();
+      renderCategoryTabs();
+      renderBooks();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Modal helpers
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    document.querySelectorAll('[data-close]').forEach((btn) => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.close));
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) backdrop.classList.remove('open');
+      });
+    });
+
+    // Search
+    const searchInput = document.getElementById('searchInput');
+    const searchClear = document.getElementById('searchClear');
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      searchClear.classList.toggle('visible', searchQuery.length > 0);
+      renderBooks();
+    });
+    searchClear.addEventListener('click', () => {
+      searchQuery = '';
+      searchInput.value = '';
+      searchClear.classList.remove('visible');
+      renderBooks();
+    });
+
+    // Status pills
+    document.querySelectorAll('.status-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.status-pill').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        selectedStatus = btn.dataset.status;
+        renderBooks();
+      });
+    });
+
+    // Add Book
+    const bookCategorySelect = document.getElementById('bookCategorySelect');
+    const customCategoryGroup = document.getElementById('customCategoryGroup');
+    const customCategoryInput = document.getElementById('customCategoryInput');
+
+    function syncCategorySelectOptions() {
+      const current = bookCategorySelect.value;
+      const cats = getAllCategories();
+      bookCategorySelect.innerHTML = '';
+      cats.forEach((c) => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        bookCategorySelect.appendChild(opt);
+      });
+      const customOpt = document.createElement('option');
+      customOpt.value = '__custom__';
+      customOpt.textContent = '+ 새 분야 직접 입력';
+      bookCategorySelect.appendChild(customOpt);
+      if (cats.includes(current)) bookCategorySelect.value = current;
+    }
+
+    document.getElementById('openAddBtn').addEventListener('click', () => {
+      syncCategorySelectOptions();
+      if (selectedCategory !== '전체') {
+        bookCategorySelect.value = selectedCategory;
+      }
+      customCategoryGroup.style.display = 'none';
+      openModal('addModal');
+      setTimeout(() => document.getElementById('bookTitleInput').focus(), 100);
+    });
+
+    bookCategorySelect.addEventListener('change', () => {
+      const isCustom = bookCategorySelect.value === '__custom__';
+      customCategoryGroup.style.display = isCustom ? 'block' : 'none';
+      customCategoryInput.required = isCustom;
+    });
+
+    document.getElementById('addBookForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('bookTitleInput').value.trim();
+      const author = document.getElementById('bookAuthorInput').value.trim() || '저자 미상';
+      let category = bookCategorySelect.value;
+      if (category === '__custom__') {
+        category = customCategoryInput.value.trim() || '기타';
+      }
+      if (!title) return;
+
+      const newBook = {
+        id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        category,
+        title,
+        author,
+        read: false,
+        custom: true
+      };
+
+      books.push(newBook);
+      saveBooks();
+      selectedCategory = category;
+      render();
+      e.target.reset();
+      customCategoryGroup.style.display = 'none';
+      closeModal('addModal');
+      showToast(`'${title}' 추가되었습니다.`);
+    });
+
+    // Theme toggle
+    const themeBtn = document.getElementById('themeBtn');
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      themeBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
+      localStorage.setItem(THEME_KEY, theme);
+    }
+    const savedTheme = localStorage.getItem(THEME_KEY) || 'light';
+    applyTheme(savedTheme);
+    themeBtn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+    });
+
+    // Install Modal & PWA prompt
+    document.getElementById('installBtn').addEventListener('click', () => {
+      openModal('installModal');
+    });
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById('nativeInstallArea').style.display = 'block';
+    });
+
+    document.getElementById('nativeInstallBtn').addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById('nativeInstallArea').style.display = 'none';
+      closeModal('installModal');
+    });
+
+    // Manage Modal: Export / Import / Reset
+    document.getElementById('manageBtn').addEventListener('click', () => openModal('manageModal'));
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(books, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `독서체크리스트_백업_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('백업 파일을 저장했습니다.');
+    });
+
+    const importFileInput = document.getElementById('importFileInput');
+    document.getElementById('importBtn').addEventListener('click', () => importFileInput.click());
+    importFileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!Array.isArray(data)) throw new Error('invalid');
+          books = data;
+          saveBooks();
+          render();
+          closeModal('manageModal');
+          showToast('백업을 불러왔습니다.');
+        } catch {
+          alert('올바른 백업 JSON 파일이 아닙니다.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      if (!confirm('현재 체크 기록과 추가한 도서가 모두 지워지고 서울대 100선 기본 목록으로 초기화됩니다. 계속할까요?')) return;
+      books = structuredClone(DEFAULT_BOOKS);
+      selectedCategory = '전체';
+      selectedStatus = 'all';
+      saveBooks();
+      render();
+      closeModal('manageModal');
+      showToast('기본 100선 목록으로 초기화되었습니다.');
+    });
+
+    // Generate crisp PNG apple-touch-icon dynamically for iOS Safari
+    (function generateAppleIcon() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#1E3A5F';
+        ctx.fillRect(0, 0, 180, 180);
+        ctx.fillStyle = '#FAF8F5';
+        ctx.fillRect(46, 32, 92, 116);
+        ctx.fillStyle = '#D97706';
+        ctx.fillRect(46, 32, 16, 116);
+        ctx.fillStyle = '#10B981';
+        ctx.beginPath();
+        ctx.arc(118, 122, 26, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(106, 122);
+        ctx.lineTo(115, 131);
+        ctx.lineTo(130, 113);
+        ctx.stroke();
+        document.getElementById('apple-touch-icon').href = canvas.toDataURL('image/png');
+      } catch {}
+    })();
+
+    // Register Service Worker for PWA when served via HTTP/HTTPS
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>

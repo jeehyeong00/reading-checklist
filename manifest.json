@@ -1,0 +1,19 @@
+{
+  "name": "독서 체크리스트",
+  "short_name": "독서 체크리스트",
+  "description": "서울대학교 권장도서 100선 기반 모바일 독서 체크리스트",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF8F5",
+  "theme_color": "#1E3A5F",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
